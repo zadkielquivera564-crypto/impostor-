@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Impostor Navideño</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+    .card {
+      width: 100%;
+      max-width: 500px;
+      background: #1e293b;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+      align-self: flex-start;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .pill-user {
+      font-size: 0.8rem;
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .btn-logout {
+      background: #334155;
+      color: #f8fafc;
+      border: 0;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; text-align: center; }
+    p.sub { color: #cbd5e1; margin: 0 0 18px; font-size: 0.92rem; text-align: center; line-height: 1.4; }
+    label { display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 6px; font-weight: 600; }
+    select, input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.95rem;
+      box-sizing: border-box;
+      margin-bottom: 12px;
+    }
+    .row-input {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .row-input input { margin-bottom: 0; }
+    .row-input button {
+      padding: 0 16px;
+      border: 0;
+      border-radius: 10px;
+      background: #22c55e;
+      color: #052e16;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: #dc2626; color: #fff; }
+    .btn-green { background: #22c55e; color: #052e16; }
+    .btn-sec { background: #334155; color: #f8fafc; margin-top: 10px; }
+    .btn-ghost { background: transparent; border: 1px solid #475569; color: #cbd5e1; margin-top: 10px; font-size: 0.9rem; padding: 10px; }
+    .player-turn { text-align: center; padding: 16px 6px; }
+    .player-name {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #facc15;
+      margin: 10px 0 18px;
+    }
+    .role-box {
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 14px;
+      padding: 24px 16px;
+      margin: 16px 0;
+      text-align: center;
+    }
+    .role-box.impostor { border-color: #ef4444; background: rgba(239, 68, 68, 0.12); }
+    .role-box.civil { border-color: #22c55e; background: rgba(34, 197, 94, 0.12); }
+    .role-title { font-size: 1.35rem; font-weight: 800; margin-bottom: 8px; }
+    .secret-word { font-size: 2rem; font-weight: 900; color: #4ade80; margin: 10px 0; }
+    .impostor-text { font-size: 1.9rem; font-weight: 900; color: #f87171; margin: 10px 0; }
+    .hint { font-size: 0.9rem; color: #cbd5e1; margin-top: 8px; }
+    .hidden { display: none; }
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      min-height: 36px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+    }
+    .chip button {
+      background: none;
+      border: 0;
+      color: #f87171;
+      font-weight: 900;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: #0f172a;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+    .tag-imp { color: #f87171; font-weight: 800; }
+    .tag-civ { color: #4ade80; font-weight: 700; }
+    .badge-step {
+      display: inline-block;
+      background: #334155;
+      color: #f8fafc;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .error-msg {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+    }
+    .meta-count {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- VISTA 0: LOGIN SOLO PARA TI -->
+    <div id="vista-login">
+      <h1>🔐 Acceso del Organizador</h1>
+      <p class="sub">Inicia sesión para abrir el panel de <strong>Impostor Navideño</strong>.</p>
+
+      <form id="form-login">
+        <label for="login-usuario">Usuario</label>
+        <input type="text" id="login-usuario" autocomplete="username" placeholder="Tu usuario" required />
+
+        <label for="login-clave">Contraseña o PIN</label>
+        <input type="password" id="login-clave" autocomplete="current-password" placeholder="Tu clave" required />
+
+        <div class="error-msg hidden" id="login-error"></div>
+
+        <button class="btn btn-green" type="submit">Iniciar sesión</button>
+      </form>
+      <p class="hint" style="text-align:center; margin-top:14px;">Nota: en GitHub Pages el código es visible, así que esto sirve como bloqueo rápido para el grupo.</p>
+    </div>
+
+    <!-- CONTENEDOR PROTEGIDO -->
+    <div id="app-privada" class="hidden">
+      <div class="top-bar">
+        <span class="pill-user" id="badge-admin">Organizador activo</span>
+        <button type="button" class="btn-logout" id="btn-logout">Cerrar sesión</button>
+      </div>
+
+      <!-- VISTA 1: CONFIGURACIÓN -->
+      <div id="vista-config">
+        <h1>🎄 Impostor Navideño</h1>
+        <p class="sub">Agreguen los nombres de quienes van a jugar, elijan cuántos impostores habrá y pasen el teléfono.</p>
+
+        <label for="input-jugador">Agregar jugador</label>
+        <div class="row-input">
+          <input type="text" id="input-jugador" placeholder="Escribe un nombre..." maxlength="30" />
+          <button type="button" id="btn-agregar">Agregar</button>
+        </div>
+
+        <div class="meta-count" id="contador-jugadores">0 jugadores agregados</div>
+        <div class="chip-list" id="chips-jugadores"></div>
+
+        <label for="num-impostores">Cantidad de impostores</label>
+        <select id="num-impostores">
+          <option value="1">1 Impostor</option>
+          <option value="2">2 Impostores</option>
+          <option value="3">3 Impostores</option>
+          <option value="4">4 Impostores</option>
+          <option value="5">5 Impostores</option>
+        </select>
+
+        <label for="con-pista">Ayuda para el impostor</label>
+        <select id="con-pista">
+          <option value="si">Mostrar una pista de categoría</option>
+          <option value="no">Sin pista (modo extremo)</option>
+        </select>
+
+        <div class="error-msg hidden" id="error-msg"></div>
+
+        <button class="btn btn-primary" id="btn-iniciar">Empezar ronda</button>
+        <button class="btn btn-ghost" id="btn-limpiar">Borrar todos los nombres</button>
+      </div>
+
+      <!-- VISTA 2: TURNO DE CADA JUGADOR -->
+      <div id="vista-turno" class="hidden player-turn">
+        <div class="badge-step" id="progreso-turno">Jugador 1 de 1</div>
+        <p class="sub" style="margin-bottom: 4px;">Pásale el teléfono a:</p>
+        <div class="player-name" id="nombre-actual">Nombre</div>
+
+        <div id="bloque-tapado">
+          <button class="btn btn-green" id="btn-revelar">Toca para ver tu rol</button>
+          <p class="hint">Asegúrate de que nadie más esté mirando la pantalla.</p>
+        </div>
+
+        <div id="bloque-revelado" class="hidden">
+          <div class="role-box" id="caja-rol">
+            <div class="role-title" id="titulo-rol"></div>
+            <div id="palabra-o-impostor"></div>
+            <div class="hint" id="pista-rol"></div>
+          </div>
+          <button class="btn btn-primary" id="btn-siguiente">Ocultar y pasar el teléfono</button>
+        </div>
+      </div>
+
+      <!-- VISTA 3: A JUGAR / DEBATE -->
+      <div id="vista-debate" class="hidden player-turn">
+        <h1>🗣️ ¡A debatir!</h1>
+        <p class="sub">Todos ya vieron su rol. Empieza a dar pistas:</p>
+        <div class="role-box">
+          <div class="hint">Comienza la ronda:</div>
+          <div class="player-name" id="quien-empieza" style="margin-bottom: 0;"></div>
+        </div>
+        <p class="hint">Cada uno dice una palabra o pista corta. Cuando voten y decidan quiénes son los impostores, revelen el resultado.</p>
+        <button class="btn btn-primary" id="btn-ver-final" style="margin-top: 16px;">Revelar impostores</button>
+        <button class="btn btn-sec" id="btn-nueva-ronda-rapida">Nueva ronda (mismos jugadores)</button>
+      </div>
+
+      <!-- VISTA 4: RESULTADOS -->
+      <div id="vista-final" class="hidden">
+        <h1>🕵️ Resultados</h1>
+        <p class="sub">La palabra secreta era: <strong id="palabra-final" style="color: #4ade80;"></strong></p>
+        <div id="lista-resultados" style="margin-bottom: 16px;"></div>
+        <button class="btn btn-primary" id="btn-jugar-otra">Jugar otra ronda</button>
+        <button class="btn btn-sec" id="btn-volver-inicio">Editar jugadores o ajustes</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Cambia estos valores por tu usuario y clave/PIN antes de subir
+    const ADMIN_USER = "zadkiel";
+    const ADMIN_PASS = "2026";
+    const SESSION_KEY = "impostor_admin_auth_v1";
+    const STORAGE_KEY = "impostor_navideno_jugadores_v1";
+
+    const PALABRAS = [
+      { palabra: "Hallaca", pista: "Comida típica de Navidad" },
+      { palabra: "Pan de jamón", pista: "Comida típica de Navidad" },
+      { palabra: "Ensalada de gallina", pista: "Comida típica de Navidad" },
+      { palabra: "Gaita", pista: "Música navideña" },
+      { palabra: "Arbolito", pista: "Decoración" },
+      { palabra: "Pesebre", pista: "Decoración" },
+      { palabra: "Estrenos", pista: "Ropa / Tradición" },
+      { palabra: "Niño Jesús", pista: "Regalos / Tradición" },
+      { palabra: "Fuegos artificiales", pista: "Celebración de fin de año" },
+      { palabra: "Uvas de medianoche", pista: "Tradición de Año Nuevo" },
+      { palabra: "Ponche crema", pista: "Bebida navideña" },
+      { palabra: "Bambalina", pista: "Decoración" },
+      { palabra: "Luces de Navidad", pista: "Decoración" },
+      { palabra: "Dulce de lechosa", pista: "Postre navideño" },
+      { palabra: "Amigo Secreto", pista: "Juego / Intercambio" },
+      { palabra: "Maleta en la puerta", pista: "Tradición de Año Nuevo" },
+      { palabra: "Pernil", pista: "Comida típica de Navidad" },
+      { palabra: "Reno", pista: "Personaje navideño" },
+      { palabra: "Trineo", pista: "Transporte navideño" },
+      { palabra: "Aguinaldo", pista: "Música / Tradición" }
+    ];
+
+    let jugadores = cargarJugadores();
+    let orden = [];
+    let impostores = new Set();
+    let palabraActual = null;
+    let indice = 0;
+    let conPista = true;
+
+    function estaAutenticado() {
+      try {
+        return sessionStorage.getItem(SESSION_KEY) === "1";
+      } catch {
+        return false;
+      }
+    }
+
+    function actualizarEstadoAuth() {
+      const logged = estaAutenticado();
+      document.getElementById("vista-login").classList.toggle("hidden", logged);
+      document.getElementById("app-privada").classList.toggle("hidden", !logged);
+      if (logged) {
+        document.getElementById("badge-admin").textContent = `Sesión: ${ADMIN_USER}`;
+        renderJugadores();
+        mostrar("vista-config");
+      }
+    }
+
+    document.getElementById("form-login").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = document.getElementById("login-usuario").value.trim().toLowerCase();
+      const pass = document.getElementById("login-clave").value;
+      const err = document.getElementById("login-error");
+
+      if (user === ADMIN_USER.toLowerCase() && pass === ADMIN_PASS) {
+        err.classList.add("hidden");
+        try { sessionStorage.setItem(SESSION_KEY, "1"); } catch {}
+        document.getElementById("login-clave").value = "";
+        actualizarEstadoAuth();
+      } else {
+        err.textContent = "Usuario o clave incorrectos.";
+        err.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("btn-logout").onclick = () => {
+      try { sessionStorage.removeItem(SESSION_KEY); } catch {}
+      actualizarEstadoAuth();
+    };
+
+    function cargarJugadores() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function guardarJugadores() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(jugadores));
+      } catch {}
+    }
+
+    function mostrarError(msg) {
+      const el = document.getElementById("error-msg");
+      if (!msg) {
+        el.classList.add("hidden");
+        el.textContent = "";
+      } else {
+        el.textContent = msg;
+        el.classList.remove("hidden");
+      }
+    }
+
+    function renderJugadores() {
+      const chips = document.getElementById("chips-jugadores");
+      const meta = document.getElementById("contador-jugadores");
+      chips.innerHTML = "";
+      meta.textContent = `${jugadores.length} ${jugadores.length === 1 ? "jugador agregado" : "jugadores agregados"}`;
+
+      if (jugadores.length === 0) {
+        chips.innerHTML = `<span class="hint" style="margin:0;">Aún no hay nombres. Escribe arriba y toca Agregar.</span>`;
+        return;
+      }
+
+      jugadores.forEach((nombre, idx) => {
+        const span = document.createElement("span");
+        span.className = "chip";
+        const texto = document.createElement("span");
+        texto.textContent = nombre;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.title = "Quitar";
+        btn.textContent = "×";
+        btn.onclick = () => {
+          jugadores.splice(idx, 1);
+          guardarJugadores();
+          renderJugadores();
+          mostrarError("");
+        };
+        span.appendChild(texto);
+        span.appendChild(btn);
+        chips.appendChild(span);
+      });
+    }
+
+    function agregarJugador() {
+      const input = document.getElementById("input-jugador");
+      const nombre = input.value.trim();
+      if (!nombre) return;
+
+      const yaExiste = jugadores.some(j => j.toLowerCase() === nombre.toLowerCase());
+      if (yaExiste) {
+        mostrarError("Ese nombre ya está en la lista.");
+        return;
+      }
+
+      jugadores.push(nombre);
+      guardarJugadores();
+      input.value = "";
+      input.focus();
+      mostrarError("");
+      renderJugadores();
+    }
+
+    document.getElementById("btn-agregar").onclick = agregarJugador;
+    document.getElementById("input-jugador").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        agregarJugador();
+      }
+    });
+
+    document.getElementById("btn-limpiar").onclick = () => {
+      jugadores = [];
+      guardarJugadores();
+      renderJugadores();
+      mostrarError("");
+    };
+
+    function mostrar(id) {
+      ["vista-config", "vista-turno", "vista-debate", "vista-final"].forEach(v => {
+        document.getElementById(v).classList.toggle("hidden", v !== id);
+      });
+    }
+
+    function iniciarRonda() {
+      const cantImp = parseInt(document.getElementById("num-impostores").value, 10);
+      if (jugadores.length < 3) {
+        mostrarError("Agrega al menos 3 jugadores para empezar.");
+        return;
+      }
+      if (cantImp >= jugadores.length) {
+        mostrarError(`Con ${jugadores.length} jugadores no puedes poner ${cantImp} impostores. Debe quedar al menos 1 inocente.`);
+        return;
+      }
+
+      mostrarError("");
+      conPista = document.getElementById("con-pista").value === "si";
+      palabraActual = PALABRAS[Math.floor(Math.random() * PALABRAS.length)];
+      orden = [...jugadores];
+
+      const copia = [...jugadores].sort(() => Math.random() - 0.5);
+      impostores = new Set(copia.slice(0, cantImp));
+      indice = 0;
+
+      cargarTurno();
+      mostrar("vista-turno");
+    }
+
+    function cargarTurno() {
+      const nombre = orden[indice];
+      document.getElementById("progreso-turno").textContent = `Jugador ${indice + 1} de ${orden.length}`;
+      document.getElementById("nombre-actual").textContent = nombre;
+      document.getElementById("bloque-tapado").classList.remove("hidden");
+      document.getElementById("bloque-revelado").classList.add("hidden");
+    }
+
+    document.getElementById("btn-iniciar").onclick = iniciarRonda;
+
+    document.getElementById("btn-revelar").onclick = () => {
+      const nombre = orden[indice];
+      const esImp = impostores.has(nombre);
+      const caja = document.getElementById("caja-rol");
+      const titulo = document.getElementById("titulo-rol");
+      const texto = document.getElementById("palabra-o-impostor");
+      const pista = document.getElementById("pista-rol");
+
+      if (esImp) {
+        caja.className = "role-box impostor";
+        titulo.textContent = "¡Te tocó ser el...!";
+        texto.innerHTML = `<div class="impostor-text">🕵️ IMPOSTOR</div>`;
+        pista.textContent = conPista ? `Pista: ${palabraActual.pista}` : "No tienes pista. ¡Finge bien!";
+      } else {
+        caja.className = "role-box civil";
+        titulo.textContent = "La palabra secreta es:";
+        texto.innerHTML = `<div class="secret-word">${palabraActual.palabra}</div>`;
+        pista.textContent = "Da una pista corta sin decirla directamente.";
+      }
+
+      document.getElementById("bloque-tapado").classList.add("hidden");
+      document.getElementById("bloque-revelado").classList.remove("hidden");
+    };
+
+    document.getElementById("btn-siguiente").onclick = () => {
+      indice++;
+      if (indice < orden.length) {
+        cargarTurno();
+      } else {
+        const primero = orden[Math.floor(Math.random() * orden.length)];
+        document.getElementById("quien-empieza").textContent = primero;
+        mostrar("vista-debate");
+      }
+    };
+
+    document.getElementById("btn-ver-final").onclick = () => {
+      document.getElementById("palabra-final").textContent = palabraActual.palabra;
+      const lista = document.getElementById("lista-resultados");
+      lista.innerHTML = "";
+      orden.forEach(nombre => {
+        const esImp = impostores.has(nombre);
+        const div = document.createElement("div");
+        div.className = "result-item";
+        div.innerHTML = `<span>${nombre}</span><span class="${esImp ? 'tag-imp' : 'tag-civ'}">${esImp ? 'IMPOSTOR' : 'Inocente'}</span>`;
+        lista.appendChild(div);
+      });
+      mostrar("vista-final");
+    };
+
+    document.getElementById("btn-nueva-ronda-rapida").onclick = iniciarRonda;
+    document.getElementById("btn-jugar-otra").onclick = iniciarRonda;
+    document.getElementById("btn-volver-inicio").onclick = () => {
+      renderJugadores();
+      mostrar("vista-config");
+    };
+
+    actualizarEstadoAuth();
+  </script>
+</body>
+</html>
